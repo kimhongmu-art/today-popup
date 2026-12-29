@@ -3,13 +3,12 @@
 <title>오늘의 팝업</title>
 <meta name="description" content="백화점, 쇼핑몰, 아울렛, 성수, 홍대, 명동의 팝업스토어를 지역과 상품군으로 모아 보는 시장조사 앱">
 <meta property="og:title" content="오늘의 팝업"><meta property="og:description" content="지금 열리는 팝업스토어와 2026년 인기 팝업"><meta property="og:type" content="website">
-<meta name="theme-color" content="#6d0f22">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236d0f22' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' d='M8 12h16v13H8zM12 12V9a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+<meta name="theme-color" content="#ff9ccb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff7ab8' stroke-width='10'/%3E%3Cg stroke-width='2.4' stroke-linecap='round'%3E%3Cpath stroke='%231e9bff' d='M8 9l2 2'/%3E%3Cpath stroke='%23fff' d='M16 5h3'/%3E%3Cpath stroke='%2319b88a' d='M25 13l-1 3'/%3E%3Cpath stroke='%237b4dff' d='M21 24l3-1'/%3E%3Cpath stroke='%23ffe14d' d='M11 25l3 1'/%3E%3Cpath stroke='%23fff' d='M6 17v3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=5"></head><body>
-<header class="in"><h1>오늘의 팝업</h1><p id="stamp"></p></header>
+<link rel="stylesheet" href="app.css?v=6"></head><body>
+<header><div class="in"><h1>오늘의 팝업</h1><p id="stamp"></p></div></header>
 <nav aria-label="화면"><div class="in" id="tabs"></div></nav>
 <section id="hero" aria-label="주목할 팝업"></section>
 <main class="in"><p id="stale" hidden></p><div id="stats" role="group" aria-label="진행 상태"></div>
@@ -18,11 +17,11 @@
 <div class="chips" id="grouprow"><b>상품군</b><div id="groups" role="group" aria-label="상품군"></div></div>
 <div class="chips" id="kindrow"><b>종류</b><div id="kinds" role="group" aria-label="종류"></div></div>
 <div class="chips" id="monthrow"><b>월별</b><div id="months" role="group" aria-label="월"></div></div>
-<div class="tools"><input id="q" type="search" placeholder="브랜드, 장소, 상품 검색" aria-label="검색">
+<div class="tools"><input id="q" type="search" placeholder="브랜드, 장소, 맛집 검색" aria-label="검색">
 <select id="channel" aria-label="유통 형태"></select>
 <select id="by" aria-label="묶어 보기"><option value="area">지역별</option><option value="group">상품군별</option><option value="">한 번에</option></select>
 <select id="sort" aria-label="정렬"><option value="end">종료 임박순</option><option value="start">최근 시작순</option><option value="info">정보 많은 순</option></select></div></section>
 <div class="cnt"><p id="count" aria-live="polite"></p><button id="more" type="button" aria-expanded="false">검색·정렬</button></div><div id="view"></div></main>
 <footer><div class="in"><strong>오늘의 팝업</strong><p>사진의 저작권은 원저작자에게 있으며 각 출처의 원본을 불러옵니다. 일정과 가격은 바뀔 수 있으니 방문이나 보고 전에 출처를 확인하세요.</p></div></footer>
 <dialog id="detail" aria-labelledby="dname"></dialog><div id="toast" role="status"></div>
-<script src="data/data.js"></script><script src="app.js?v=5"></script></body></html>
+<script src="data/data.js"></script><script src="app.js?v=6"></script></body></html>
