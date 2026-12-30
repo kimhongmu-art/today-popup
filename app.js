@@ -7,8 +7,11 @@ const n=new Date(),T=Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(
 const md=s=>{const d=new Date(day(s)*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${'일월화수목금토'[d.getUTCDay()]})`};
 const load=(k,v)=>{try{return JSON.parse(localStorage.getItem('popup-'+k))??v}catch{return v}},save=(k,v)=>{try{localStorage.setItem('popup-'+k,JSON.stringify(v));return true}catch{return false}};
 const P=D.popups.filter(p=>day(p.end)>=T).map(p=>({...p,left:day(p.end)-T,soon:p.start&&day(p.start)>T}));
+// claude.ai에서 연 화면은 다른 사이트의 사진을 막으므로 사진이 보이는 공개 사이트로 안내한다
+const SITE='https://kimhongmu-art.github.io/today-popup/',AWAY=!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+if(AWAY){document.body.classList.add('away');$('stale').insertAdjacentHTML('beforebegin',`<p id="pics"><span>claude.ai 링크에서는 사진이 막혀 보이지 않습니다.</span><a href="${SITE}" target="_blank" rel="noopener noreferrer">사진이 나오는 화면 열기</a></p>`)}
 // 현장에 가지 않고 확인된 조사 항목 8가지
-const ITEMS=[['운영 시간',p=>p.hours],['입장 방법',p=>p.admission],['매장 콘셉트',p=>p.concept],['상품 구성',p=>p.products.length],['가격',p=>p.prices.length],['혜택',p=>p.promos.length],['체험 요소',p=>p.experience.length],['사진',p=>p.photos.length]];
+const ITEMS=[['운영 시간',p=>p.hours],['입장 방법',p=>p.admission],['매장 콘셉트',p=>p.concept],['상품 구성',p=>p.products.length],['가격',p=>p.prices.length],['혜택',p=>p.promos.length],['체험 요소',p=>p.experience.length],['사진',p=>p.photos.some(x=>!x.k)]];
 const known=p=>ITEMS.filter(i=>i[1](p)).length;
 const G=D.groupOrder||[],B=D.best||{items:[]},AREA=['성수','홍대','명동','여의도','강남','잠실','용산','경기','인천','부산','기타'];
 // 분류마다 붙는 이모티콘
@@ -28,9 +31,7 @@ $('stamp').textContent=D.updated?`${md(D.updated)} 조사 기준`:'데이터가 
 if(age>0||!D.updated){$('stale').hidden=false;$('stale').textContent=D.updated?`마지막 조사 후 ${age}일이 지났습니다. 새로 열린 팝업이 빠져 있을 수 있습니다.`:'data/data.js 파일이 없습니다. update.py를 실행하세요.'}
 const act=p=>`<div class="act"><button data-save="${esc(p.id)}" aria-pressed="${S.saved.includes(p.id)}">${S.saved.includes(p.id)?'저장됨':'저장'}</button><button data-cmp="${esc(p.id)}" aria-pressed="${S.cmp.includes(p.id)}">${S.cmp.includes(p.id)?'비교 담김':'비교'}</button></div>`;
 const hot=p=>p.left<=3&&!p.soon;
-const card=p=>`<article class="card"><div class="pic"><span>${esc(p.brand)}</span><img src="${url(p.photos[0].u)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">${hot(p)||p.soon?`<em>${when(p)}</em>`:''}</div><div class="txt"><h3><button data-open="${esc(p.id)}">${esc(p.name)}</button></h3><p class="sum">${esc(p.summary)}</p><p class="when">${span(p)}</p><p>${esc(p.area)} ${esc(p.venue)}<br>${esc(p.groups.join(', '))}</p>${act(p)}</div></article>`;
-// 사진이 없는 팝업은 빈 칸 대신 목록으로 보여 준다
-const line=p=>`<article class="line"><div><h3><button data-open="${esc(p.id)}">${esc(p.name)}</button></h3><p>${esc(p.groups.join(', '))}</p></div><div><p class="when ${hot(p)?'hot':''}">${span(p)}, ${when(p)}</p><p>${esc(p.area)} ${esc(place(p))}</p></div>${act(p)}</article>`;
+const card=p=>`<article class="card"><div class="pic${p.photos.length?'':' blank'}" data-pic="${esc(p.id)}">${p.photos.length?'':em(p.groups[0])}<span>${esc(p.brand)}</span>${p.photos.length?`<img src="${url(p.photos[0].u)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer">`:'<small>사진 미확인</small>'}${hot(p)||p.soon?`<em>${when(p)}</em>`:''}${p.photos[0]?.k?`<small>${esc(p.photos[0].k)}</small>`:''}</div><div class="txt"><h3><button data-open="${esc(p.id)}">${esc(p.name)}</button></h3><p class="sum">${esc(p.summary)}</p><p class="when">${span(p)}</p><p>${esc(p.area)} ${esc(p.venue)}<br>${esc(p.groups.join(', '))}</p>${act(p)}</div></article>`;
 // 검색: 띄어 쓴 낱말은 모두 들어간 것, /로 나눈 낱말은 하나라도 들어간 것을 찾는다
 const Q=()=>$('q').value.trim().toLowerCase(),has=a=>{const k=Q().split('/').map(x=>x.trim()).filter(Boolean),t=JSON.stringify(a).toLowerCase();return !k.length||k.some(x=>x.split(/\s+/).every(w=>t.includes(w)))};
 const ptext=p=>[p.name,p.brand,p.area,p.venue,p.category,p.groups,p.summary,p.concept,p.products,p.promos,p.experience];
@@ -43,7 +44,7 @@ const num=n=>n>=1e4?`${(n/1e4).toFixed(n%1e4<1e3?0:1).replace(/\.0$/,'')}만 명
 const term=o=>o.start&&o.end?`${md(o.start)} ~ ${md(o.end)}`:o.when;
 const bestOf=(month=S.month)=>RANK.filter(o=>(!month||o.months.includes(month))&&(!S.area||o.area===S.area)&&(!S.group||o.groups.includes(S.group))&&has([o.name,o.brand,o.area,o.venue,o.groups,o.ev]));
 const best=L=>`${Q()?'':`<div class="why"><h2>${em("best")}${S.month?`2026년 ${S.month}월 인기 팝업`:`2026 인기 팝업 ${B.items.length}선`}</h2><div><p>공식 순위가 없어 기사와 주최 측 발표로 확인한 국내 팝업만 모았습니다. 100선이 목표이며 지금은 ${B.items.length}곳이 확인됐습니다.</p><p>순서는 발표된 방문객 수, 매출, 완판·예약 마감, 언론 화제 순입니다. 운영 기간과 집계 방식이 달라 숫자를 그대로 견주기는 어렵습니다.</p></div></div>`}<ol class="rank">${L.map((o,i)=>`<li data-b="${esc(o.brand)}"${i<3&&o.n&&L.length>3&&!Q()?' class="top"':''}><b class="no">${Q()?RANK.indexOf(o)+1:i+1}</b><div><h3>${esc(o.name)}</h3><p>${esc(o.brand)}, ${esc(o.groups.join(', '))}</p><p>${esc(o.area)} ${esc(o.venue)}<br>${esc(term(o))}</p><p class="ev">${esc(o.ev)}</p><a href="${url(o.u)}" target="_blank" rel="noopener noreferrer">출처: ${esc(o.p)}</a></div><span class="fig">${o.n?`<b>${num(o.n)}</b>`:''}${LT[o.level]}</span></li>`).join('')}</ol>`;
-const group=a=>{if(M.matches)return names(a);const x=a.filter(p=>p.photos.length),y=a.filter(p=>!p.photos.length);return `<div>${x.length?`<div class="grid${x.length===1?' solo':''}">${x.map(card).join('')}</div>`:''}${y.length?`<div class="lines">${y.map(line).join('')}</div>`:''}</div>`};
+const group=a=>M.matches?names(a):`<div><div class="grid${a.length===1?' solo':''}">${[...a].sort((x,y)=>!x.photos.length-!y.photos.length).map(card).join('')}</div></div>`;
 // 조회수 인기: 채널마다 공개된 조회수가 높은 팝업
 const V=D.views||{channels:[],ref:{items:[]}},cnt=n=>n>=1e4?`${(n/1e4).toFixed(1).replace(/\.0$/,'')}만`:n.toLocaleString('ko-KR');
 const VA=V.channels.flatMap(c=>c.items.map(o=>({...o,ch:c.name}))),live=o=>o.end&&day(o.end)>=T&&(!o.start||day(o.start)<=T);
@@ -72,7 +73,7 @@ if(t!=='best'){const L=bestOf(0).filter(o=>!g||o.groups.includes(g));add(L.lengt
 return{n:out.reduce((a,x)=>a+x[0],0),h:out.map(x=>x[1]).join('')}};
 // 첫 화면: 정보가 많고 사진이 크게 써도 선명한 가로형인 팝업을 고른다
 const size=u=>new Promise(r=>{const i=new Image;i.referrerPolicy='no-referrer';i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([0,1]);i.src=u});
-const hero=async()=>{const C=P.filter(p=>!p.soon&&p.left>0&&p.photos.length).sort((a,b)=>known(b)-known(a)).flatMap(p=>p.photos.map(x=>[p,x]));const Z=C.map(c=>size(c[1].u));
+const hero=async()=>{const C=P.filter(p=>!p.soon&&p.left>0&&p.photos.length).sort((a,b)=>known(b)-known(a)).flatMap(p=>p.photos.filter(x=>!x.k).map(x=>[p,x]));const Z=C.map(c=>size(c[1].u));
 for(const min of [1000,600])for(let i=0;i<C.length;i++){const[w,h]=await Z[i];if(w<min||w/h<1.2)continue;const[p,x]=C[i];$('hero').innerHTML=`<div class="htext"><small>${em('live')}지금 가장 자세히 볼 수 있는 팝업</small><h2>${esc(p.name)}</h2><p>${esc(p.summary)}</p><p class="hmeta">${span(p)}<br>${esc(place(p))}</p><button data-open="${esc(p.id)}">자세히 보기</button></div><div class="hpic"><img src="${url(x.u)}" alt="${esc(p.name)} 매장" referrerpolicy="no-referrer"><a href="${url(x.l)}" target="_blank" rel="noopener noreferrer">사진 ${esc(x.c)}</a></div>`;return}
 $('hero').remove()};
 const no='<span class="none">미확인</span>',li=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:no;
@@ -109,7 +110,7 @@ const q=encodeURIComponent(`${p.name} ${p.venue}`),miss=ITEMS.filter(i=>!i[1](p)
 const dt=s=>s?(s.length===8?`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`:s):'날짜 미표기';
 const S1=a=>`<ul class="src">${a.map(s=>`<li><a href="${url(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a><small>${esc(s.p)}${s.k?`, ${esc(s.k)}`:''}, ${dt(s.d)}</small>${s.x?`<small>${esc(s.x)}</small>`:''}</li>`).join('')}</ul>`;
 d.innerHTML=`<div class="dh"><button class="btn" data-close>닫기</button><div><button class="btn" data-save="${esc(id)}" aria-pressed="${S.saved.includes(id)}">${S.saved.includes(id)?'저장됨':'저장'}</button><button class="btn" data-cmp="${esc(id)}" aria-pressed="${S.cmp.includes(id)}">비교</button><button class="btn main" data-copy="${esc(id)}">보고서 복사</button></div></div><div class="db"><h2 id="dname">${esc(p.name)}</h2><p class="lead">${esc(p.summary)}</p>
-${p.photos.length?`<div class="shots" tabindex="0" aria-label="매장 사진">${p.photos.map(x=>`<figure><img src="${url(x.u)}" alt="${esc(p.name)} 관련 사진" referrerpolicy="no-referrer"><figcaption>출처 <a href="${url(x.l)}" target="_blank" rel="noopener noreferrer">${esc(x.c)}</a></figcaption></figure>`).join('')}</div>`:''}
+${p.photos.length?`<div class="shots" tabindex="0" aria-label="매장 사진">${p.photos.map(x=>`<figure><img src="${url(x.u)}" alt="${esc(p.name)} 관련 사진" referrerpolicy="no-referrer"><figcaption>${x.k?esc(x.k)+', ':''}출처 <a href="${url(x.l)}" target="_blank" rel="noopener noreferrer">${esc(x.c)}</a></figcaption></figure>`).join('')}</div>`:''}
 <dl class="facts"><dt>기간</dt><dd><b class="${p.left<=3&&!p.soon?'hot':''}">${when(p)}</b>, ${span(p)}</dd><dt>장소</dt><dd>${esc(place(p))}<br>${esc(p.address)}</dd><dt>운영 시간</dt><dd>${esc(p.hours)||no}</dd><dt>입장</dt><dd>${esc(p.admission)||no}</dd><dt>조사 범위</dt><dd>8개 항목 중 ${known(p)}개 확인${miss.length?`<br><span class="none">미확인: ${miss.join(', ')}</span>`:''}</dd></dl>
 <h3>${ico('🎨')}매장 콘셉트</h3><p>${esc(p.concept)||no}</p><div class="cols"><div><h3>${ico('🛒')}상품 구성</h3>${li(p.products)}</div><div><h3>${ico('💰')}가격</h3>${price(p)}</div><div><h3>${ico('🎁')}혜택과 행사</h3>${li(p.promos)}</div><div><h3>${ico('🎮')}체험 요소</h3>${li(p.experience)}</div></div>
 <div class="read"><h3>${ico('💡')}시장조사 포인트 <small>AI가 자료를 읽고 쓴 해석</small></h3>${li(p.insight)}</div>
@@ -132,6 +133,7 @@ else if(b.id==='clear'){S.cmp=[];save('cmp',[]);draw()}});
 document.addEventListener('input',e=>{if(e.target.id==='memo'){const m=memo();m[e.target.dataset.id]=e.target.value;if(!save('memo',m))toast('메모를 저장하지 못했습니다')}else if(e.target.closest('#filters')){if(e.target.id==='by')save('by',e.target.value);draw()}});
 document.addEventListener('error',e=>{if(e.target.tagName!=='IMG')return;
 // 사진을 못 불러오면 그 자리에 출처 버튼을 둔다
+const c=e.target.closest('.pic');if(c){const p=P.find(p=>p.id===c.dataset.pic);e.target.remove();c.classList.add('blank');c.insertAdjacentHTML('afterbegin',em(p.groups[0]));c.querySelector('small')?.remove();c.insertAdjacentHTML('beforeend',`<a href="${AWAY?SITE+'#'+esc(p.id):url(p.photos[0].l)}" target="_blank" rel="noopener noreferrer">사진 보기</a>`);return}
 const f=e.target.closest('figure');if(!f)return e.target.remove();const a=f.querySelector('a');if(a&&!f.parentElement.querySelector(`.btn[href="${CSS.escape(a.getAttribute('href'))}"]`)){a.className='btn';a.textContent+='에서 사진 보기';f.replaceWith(a)}else f.remove()},true);
 // 세로 포스터는 한 장만 있을 때도 세로로 둔다
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.naturalHeight>i.naturalWidth)i.closest('.card')?.classList.add('tall')},true);
